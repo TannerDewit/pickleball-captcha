@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PickleballCaptcha.Api/PickleballCaptcha.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PickleballCaptcha.Api.Tests/PickleballCaptcha.Api.Tests.csproj" />
+  </Folder>
+</Solution>

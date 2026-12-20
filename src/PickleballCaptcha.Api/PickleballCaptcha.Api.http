@@ -1,0 +1,22 @@
+@PickleballCaptcha.Api_HostAddress = http://localhost:5218
+
+GET {{PickleballCaptcha.Api_HostAddress}}/api/botprofiles
+Accept: application/json
+
+###
+
+# Start a CAPTCHA session against the Easy bot
+POST {{PickleballCaptcha.Api_HostAddress}}/api/captcha/sessions
+Content-Type: application/json
+
+{ "botProfileId": 1 }
+
+###
+
+# Check a verification token (paste one from a passed session)
+POST {{PickleballCaptcha.Api_HostAddress}}/api/captcha/verify
+Content-Type: application/json
+
+{ "token": "paste-token-here" }
+
+###

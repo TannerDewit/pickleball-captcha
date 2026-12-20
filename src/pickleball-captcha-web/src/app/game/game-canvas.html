@@ -1,0 +1,25 @@
+<section class="game">
+  <div class="hud">
+    <span>You <strong>{{ score().player }}</strong> – <strong>{{ score().bot }}</strong> Bot</span>
+    <span>Rally {{ rallyLength() }} (best {{ longestRally() }})</span>
+    <span class="power">
+      Last hit
+      <span class="power-bar" title="Shot power">
+        <span
+          class="power-fill"
+          [style.width.%]="(lastHitPower()?.fraction ?? 0) * 100"
+          [style.background]="lastHitPower()?.color"
+        ></span>
+      </span>
+      {{ lastHitPower()?.label ?? '—' }}
+      @if (lastHitSpeed(); as speed) { <small>({{ speed }} px/s)</small> }
+    </span>
+  </div>
+
+  <canvas #court [style.aspect-ratio]="aspectRatio" (click)="onClick()"></canvas>
+
+  <p class="hint">
+    Your paddle follows the mouse. Swing up toward the net to hit harder, but too hard flies long.
+    Let out-balls go, don't volley from the kitchen, and get to the ball before its second bounce.
+  </p>
+</section>

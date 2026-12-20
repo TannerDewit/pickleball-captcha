@@ -1,0 +1,78 @@
+@switch (step()) {
+  @case ('choose') {
+    <section class="panel">
+      <h2>Prove you're human</h2>
+      <p>Beat the bot in a best-of-3 pickleball match. First to 2 points wins.</p>
+
+      <fieldset>
+        <legend>Bot difficulty</legend>
+        @for (p of profiles(); track p.id) {
+          <label class="option">
+            <input type="radio" name="difficulty" [checked]="selectedId() === p.id" (change)="selectedId.set(p.id)" />
+            <strong>{{ p.name }}</strong>
+            <small>{{ describe(p) }}</small>
+          </label>
+        } @empty {
+          <p>Loading…</p>
+        }
+      </fieldset>
+
+      <button type="button" (click)="startMatch()" [disabled]="selectedId() === null">Start match</button>
+    </section>
+  }
+
+  @case ('error') {
+    <section class="panel">
+      <p class="bad">{{ error() }}</p>
+      <button type="button" (click)="playAgain(); loadProfiles()">Try again</button>
+    </section>
+  }
+
+  @case ('result') {
+    @if (result(); as r) {
+      <section class="panel">
+        <h2 [class.good]="r.passed" [class.bad]="!r.passed">
+          {{ r.passed ? '✓ Verified human' : '✗ Not verified' }}
+        </h2>
+        <p>
+          Match: you {{ score()?.player }} – {{ score()?.bot }} bot
+          ({{ r.wonMatch ? 'you won' : 'you lost, so you need to win to pass' }}).
+          Human-movement score: <strong>{{ (r.humanScore * 100).toFixed(0) }}%</strong>
+        </p>
+
+        <table>
+          <thead>
+            <tr><th>Movement check</th><th></th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            @for (c of r.checks; track c.name) {
+              <tr>
+                <td>{{ c.name }}</td>
+                <td [class.good]="c.passed" [class.bad]="!c.passed">{{ c.passed ? '✓' : '✗' }}</td>
+                <td><small>{{ c.detail }}</small></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (r.token) {
+          <p class="token">Token: <code>{{ r.token.slice(0, 24) }}…</code></p>
+          <button type="button" (click)="verifyToken()">Verify token (as the website would)</button>
+          @if (verifyMessage()) { <p>{{ verifyMessage() }}</p> }
+        }
+        <button type="button" (click)="playAgain()">Play again</button>
+      </section>
+    }
+  }
+
+  @default {
+    <!-- 'playing' and 'analyzing' both keep the court on screen -->
+    @if (session(); as s) {
+      <p class="match-info">vs <strong>{{ s.profile.name }}</strong> bot · first to {{ s.pointsToWin }}</p>
+      <app-game-canvas [bot]="s.profile" [pointsToWin]="s.pointsToWin" (matchOver)="onMatchOver($event)" />
+      @if (step() === 'analyzing') {
+        <p class="analyzing">Analyzing your movement…</p>
+      }
+    }
+  }
+}
